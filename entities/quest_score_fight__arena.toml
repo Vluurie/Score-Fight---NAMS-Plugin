@@ -1,0 +1,56 @@
+id = "arena"
+name = "score_fight__arena"
+actor = "scorefightnpc"
+client = "scorefightnpc"
+category = 3
+prompt_on_end = -1
+prompt_on_fin = -1
+bind = "p100,p200,p300"
+owner = "NAMS"
+comment = "Repeatable Score Fight arena quest"
+preserve_state = false
+reset_on_chapter_select = true
+
+[text.name]
+""  = "スコアファイト"
+_us = "Score Fight"
+_de = "Score Fight"
+_fr = "Score Fight"
+_es = "Score Fight"
+_it = "Score Fight"
+_kr = "스코어 파이트"
+_tw = "分數挑戰"
+_cn = "分数挑战"
+
+[text.clr]
+""  = "廃工場アリーナで制限時間内にスコアを競う。アリーナから離れると何度でも再挑戦できる。"
+_us = "Compete for the highest score in the Factory arena before time runs out. Leaving resets the quest so you can replay anytime."
+_de = "Kämpfe in der Fabrik-Arena vor Ablauf der Zeit um die höchste Punktzahl. Beim Verlassen wird die Quest zurückgesetzt."
+_fr = "Réalisez le meilleur score dans l'arène de l'usine avant la fin du temps imparti. Quitter réinitialise la quête."
+_es = "Consigue la puntuación más alta en la arena de la fábrica antes de que se acabe el tiempo. Al salir se reinicia la misión."
+_it = "Ottieni il punteggio più alto nell'arena della fabbrica prima dello scadere del tempo. Uscendo la missione si azzera."
+_kr = "제한 시간 안에 폐공장 아레나에서 최고 점수에 도전하세요. 나가면 퀘스트가 초기화되어 언제든 다시 도전할 수 있습니다."
+_tw = "在限時內於廢工廠競技場挑戰最高分。離開後任務將重置，可隨時重玩。"
+_cn = "在限时内于废工厂竞技场挑战最高分。离开后任务将重置，可随时重玩。"
+
+[run.1]
+""  = "廃工場アリーナでスコアアタックに挑戦する。"
+_us = "Complete the Score Fight challenge in the Factory arena."
+_de = "Schließe die Score-Fight-Herausforderung in der Fabrik-Arena ab."
+_fr = "Terminez le défi Score Fight dans l'arène de l'usine."
+_es = "Completa el desafío Score Fight en la arena de la fábrica."
+_it = "Completa la sfida Score Fight nell'arena della fabbrica."
+_kr = "폐공장 아레나에서 스코어 파이트에 도전하세요."
+_tw = "在廢工廠競技場完成分數挑戰。"
+_cn = "在废工厂竞技场完成分数挑战。"
+
+[run.2]
+""  = "制限時間内に敵を倒してハイスコアを目指す。"
+_us = "Defeat waves of enemies before time runs out."
+_de = "Besiege Gegnerwellen, bevor die Zeit abläuft."
+_fr = "Vainquez les vagues d'ennemis avant la fin du temps imparti."
+_es = "Derrota oleadas de enemigos antes de que se acabe el tiempo."
+_it = "Sconfiggi le ondate di nemici prima dello scadere del tempo."
+_kr = "제한 시간 안에 적 웨이브를 처치하세요."
+_tw = "在限時內擊敗敵人波次。"
+_cn = "在限时内击败敌人波次。"

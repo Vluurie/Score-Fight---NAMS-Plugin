@@ -1,0 +1,39 @@
+[[phase]]
+name = "pe10"
+
+[[phase.filters]]
+subphase = "score_fight"
+room = 0x120
+filter = "FactoryFirstRoom"
+
+[[phase.subphases]]
+name = "score_fight"
+player_pos = [-648.30, 0.0, 464.05, 180.0]
+state_on = ["Object_Gear"]
+state_off = ["Buddy/Auto", "*Serious_RC", "*Serious_PV"]
+
+[phase.subphases.chapter]
+number = 2
+characters = ["2B", "9S"]
+
+[phase.subphases.chapter.title]
+""  = "スコアファイト"
+_us = "Score Fight"
+_de = "Score Fight"
+_fr = "Score Fight"
+_es = "Score Fight"
+_it = "Score Fight"
+_kr = "스코어 파이트"
+_tw = "分數挑戰"
+_cn = "分数挑战"
+
+[phase.subphases.chapter.help]
+""  = "廃工場アリーナでスコアアタックに挑戦する。"
+_us = "Enter the Factory arena for a timed score attack challenge."
+_de = "Betritt die Fabrik-Arena für eine Punkteherausforderung auf Zeit."
+_fr = "Entrez dans l'arène de l'usine pour un défi de score chronométré."
+_es = "Entra en la arena de la fábrica para un desafío de puntuación contrarreloj."
+_it = "Entra nell'arena della fabbrica per una sfida a punti a tempo."
+_kr = "폐공장 아레나에서 제한 시간 스코어 챌린지에 도전하세요."
+_tw = "進入廢工廠競技場挑戰限時高分賽。"
+_cn = "进入废工厂竞技场挑战限时高分赛。"

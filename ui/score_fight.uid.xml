@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<uid fps="60" alignment="0x11">
+  <layer type="container">
+    <layer type="container" id="1" translation="0 -385 0" animate="true false false false">
+      <track channel="translation.y" window="0 1.35" range="-474.25 -380.75" keys="0:-474.25 0:-469.99982 0.3:-385.00018 0.45:-385.00018 1:-385.00018 1.3:-469.99982 1.35:-469.99982"/>
+      <layer type="message" translation="0 -30 0" scale="0.75 0.75 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="hud" messageIds="78155832 64435418 78155832 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+      <layer type="image" translation="-205 10 0" color="0.855 0.831 0.733" alpha="0.55" width="150" height="2"/>
+      <layer type="image" translation="205 10 0" color="0.855 0.831 0.733" alpha="0.55" width="150" height="2"/>
+      <layer type="counter" translation="0 10 0" scale="1.2 1.2 1" color="0.855 0.831 0.733" anchorH="1" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+    </layer>
+    <layer type="container" id="2" translation="600 -255 0" scale="0.8 0.8 1" animate="true false false false">
+      <track channel="translation.x" window="0 1.35" range="562.4 1125.6" keys="0:562.4 0:1099.9988 0.25:588.0012 0.33:599.9982 0.45:599.9982 1:599.9982 1.25:1099.9988 1.35:1099.9988"/>
+      <layer type="image" translation="10 10 0" color="0.04 0.035 0.03" alpha="0.5" width="340" height="200"/>
+      <layer type="image" color="0.114 0.102 0.086" alpha="0.8" width="340" height="200"/>
+      <layer type="image" translation="0 -97 0" color="0.855 0.831 0.733" width="340" height="6"/>
+      <layer type="image" translation="-167 0 0" color="0.855 0.831 0.733" width="6" height="200"/>
+      <layer type="image" translation="150 -80 0" color="0.855 0.831 0.733" width="10" height="10"/>
+      <layer type="image" id="6" alpha="0" animate="false false false true" width="340" height="200">
+        <track channel="alpha" window="3 3.45" range="-0.0275 0.5775" keys="3:-0.0275 3:0.54999876 3.25:0.0000012572855 3.45:0.0000012572855"/>
+      </layer>
+      <layer type="image" id="9" alpha="0" animate="false false false true" width="340" height="200">
+        <extension type="glitchBlock" glitchBlocks="22" glitchLifetimeFrames="3" glitchLifetimeRandom="2" glitchSpawnRate="10" glitchPositionRate="20 0" glitchSizeRate="7 0" glitchColorShift="8 0 0"/>
+        <track channel="alpha" window="4 4.4" range="-0.05 1.05" keys="4:-0.05 4:0.9999977 4.35:0.000002283603 4.4:0.000002283603"/>
+      </layer>
+      <layer type="container" id="7" translation="-70 -22 0" animate="true false true false">
+        <track channel="scale.x" window="3 7.6" range="0.826 2.894" keys="3:0.826 3:2.7999957 3.14:0.92000425 3.22:0.99999785 3.45:0.99999785 4:0.99999785 4.4:0.99999785 7:0.99999785 7.3:1.0999978 7.6:0.99999785"/>
+        <track channel="scale.y" window="3 7.6" range="0.826 2.894" keys="3:0.826 3:2.7999957 3.14:0.92000425 3.22:0.99999785 3.45:0.99999785 4:0.99999785 4.4:0.99999785 7:0.99999785 7.3:1.0999978 7.6:0.99999785"/>
+        <track channel="translation.x" window="3 7.6" range="-94.1 -47.9" keys="3:-94.1 3:-70 3.45:-70 4:-70 4.04:-91.9999 4.08:-50.000095 4.12:-85.99993 4.16:-56.00007 4.22:-70 4.4:-70 7:-70 7.6:-70"/>
+        <layer type="container" id="60">
+          <layer type="message" scale="2.8 2.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="1649343641 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="2068294947 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="61" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="205561269 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="304351254 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="62" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="1696807040 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="2083154234 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="63" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="187521452 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="462570557 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="64" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.95 0.8 0.45" messageFlags="0x80000000" mcdName="core" messageIds="1821734059 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.95 0.8 0.45" messageFlags="0x80000000" mcdName="core" messageIds="153464173 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="65" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.95 0.8 0.45" messageFlags="0x80000000" mcdName="core" messageIds="271383767 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.95 0.8 0.45" messageFlags="0x80000000" mcdName="core" messageIds="1730923585 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+        <layer type="container" id="66" visible="false">
+          <layer type="message" scale="2.8 2.8 1" color="0.85 0.27 0.22" messageFlags="0x80000000" mcdName="core" messageIds="2035243490 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+          <layer type="message" translation="-80 72 0" scale="0.8 0.8 1" color="0.85 0.27 0.22" messageFlags="0x80000000" mcdName="core" messageIds="239626612 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+        </layer>
+      </layer>
+      <layer type="counter" id="8" translation="150 -30 0" scale="1.2 1.2 1" color="0.95 0.8 0.45" animate="false false true false" anchorH="2" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="3 3">
+        <track channel="scale.x" window="3 3.45" range="1.175 1.725" keys="3:1.175 3:1.6999989 3.1:1.6999989 3.3:1.2000011 3.45:1.2000011"/>
+        <track channel="scale.y" window="3 3.45" range="1.175 1.725" keys="3:1.175 3:1.6999989 3.1:1.6999989 3.3:1.2000011 3.45:1.2000011"/>
+      </layer>
+      <layer type="container" translation="0 82 0">
+        <layer type="image" color="0.855 0.831 0.733" alpha="0.2" width="300" height="8"/>
+        <layer type="image" id="10" translation="-150 0 0" scale="0.6 1 1" color="0.855 0.831 0.733" animate="false false true false" width="300" height="8" anchorX="0">
+          <track channel="scale.x" window="5 6" range="-0.05 1.05" keys="5:-0.05 5:0.000002283603 6:0.9999977"/>
+        </layer>
+      </layer>
+    </layer>
+    <layer type="container" id="3" translation="600 -140 0" scale="0.8 0.8 1" animate="true false false false">
+      <track channel="translation.x" window="0 1.35" range="562.4 1125.6" keys="0:562.4 0:1099.9988 0.05:1099.9988 0.3:588.0012 0.38:599.9982 0.45:599.9982 1:599.9982 1.3:1099.9988 1.35:1099.9988"/>
+      <layer type="message" translation="-170 0 0" scale="0.9 0.9 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="hud" messageIds="1605348941 1789325588 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+      <layer type="counter" id="5" translation="165 0 0" scale="1.15 1.15 1" color="0.855 0.831 0.733" animate="false false true false" anchorH="2" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="3 3">
+        <track channel="scale.x" window="2 2.15" range="1.135 1.465" keys="2:1.135 2:1.4499993 2.15:1.1500007"/>
+        <track channel="scale.y" window="2 2.15" range="1.135 1.465" keys="2:1.135 2:1.4499993 2.15:1.1500007"/>
+      </layer>
+      <layer type="image" translation="0 40 0" color="0.855 0.831 0.733" alpha="0.55" width="340" height="2"/>
+    </layer>
+    <layer type="container" id="4" translation="600 -80 0" scale="0.8 0.8 1" animate="true false false false">
+      <track channel="translation.x" window="0 1.35" range="562.4 1125.6" keys="0:562.4 0:1099.9988 0.1:1099.9988 0.35:588.0012 0.43:599.9982 0.45:599.9982 1:599.9982 1.35:1099.9988"/>
+      <layer type="image" translation="-166 0 0" color="0.855 0.831 0.733" width="9" height="9"/>
+      <layer type="message" translation="-152 0 0" scale="0.75 0.75 1" color="0.855 0.831 0.733" messageFlags="0x80000000" mcdName="core" messageIds="1894437699 0 0 0 0 0 0 0" anchorPacked="1" shadowOffset="2 2" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9"/>
+      <layer type="counter" translation="-150 34 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.95" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+      <layer type="counter" translation="165 34 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.95" anchorH="2" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+      <layer type="counter" translation="-150 64 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.7" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+      <layer type="counter" translation="165 64 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.7" anchorH="2" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+      <layer type="counter" translation="-150 94 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.7" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+      <layer type="counter" translation="165 94 0" scale="0.7 0.7 1" color="0.855 0.831 0.733" alpha="0.7" anchorH="2" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="2 2"/>
+    </layer>
+    <layer type="container" id="70" translation="0 -20 0" visible="false">
+      <layer type="image" id="11" color="0.114 0.102 0.086" alpha="0.82" animate="false false true false" width="1900" height="150">
+        <track channel="scale.y" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.000002283603 8.2:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.000002283603"/>
+      </layer>
+      <layer type="image" id="12" translation="0 -75 0" color="0.855 0.831 0.733" alpha="0.9" animate="false false true true" width="1900" height="3">
+        <track channel="scale.x" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.000002283603 8.3:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.9999977"/>
+        <track channel="alpha" window="8 10.3" range="-0.045 0.945" keys="8:-0.045 8:0.8999979 8.7:0.8999979 10:0.8999979 10.3:0.0000020563602"/>
+      </layer>
+      <layer type="image" id="13" translation="0 75 0" color="0.855 0.831 0.733" alpha="0.9" animate="false false true true" width="1900" height="3">
+        <track channel="scale.x" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.000002283603 8.3:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.9999977"/>
+        <track channel="alpha" window="8 10.3" range="-0.045 0.945" keys="8:-0.045 8:0.8999979 8.7:0.8999979 10:0.8999979 10.3:0.0000020563602"/>
+      </layer>
+      <layer type="image" id="14" alpha="0" animate="false false false true" width="1600" height="150">
+        <extension type="glitchBlock" glitchBlocks="22" glitchLifetimeFrames="3" glitchLifetimeRandom="2" glitchSpawnRate="10" glitchPositionRate="20 0" glitchSizeRate="7 0" glitchColorShift="8 0 0"/>
+        <track channel="alpha" window="8 8.7" range="-0.05 1.05" keys="8:-0.05 8:0.9999977 8.55:0.000002283603 8.7:0.000002283603"/>
+      </layer>
+      <layer type="message" id="71" translation="0 -14 0" scale="2.4 2.4 1" color="0.855 0.831 0.733" animate="false false true true" messageFlags="0x80000000" mcdName="core" messageIds="1615144567 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="3 3" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9">
+        <track channel="scale.x" window="8 10.3" range="2.35 3.45" keys="8:2.35 8:3.3999977 8.05:3.3999977 8.3:2.4000022 8.7:2.4000022 10:2.4000022 10.3:2.4000022"/>
+        <track channel="scale.y" window="8 10.3" range="2.35 3.45" keys="8:2.35 8:3.3999977 8.05:3.3999977 8.3:2.4000022 8.7:2.4000022 10:2.4000022 10.3:2.4000022"/>
+        <track channel="letterSpacing" window="8 10.3" range="-2 42" keys="8:-2 8:39.99991 8.05:39.99991 8.45:0.000091552734 8.7:0.000091552734 10:0.000091552734 10.3:0.000091552734"/>
+        <track channel="alpha" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.000002283603"/>
+      </layer>
+      <layer type="message" id="72" translation="0 -14 0" scale="2.4 2.4 1" color="0.855 0.831 0.733" visible="false" animate="false false true true" messageFlags="0x80000000" mcdName="core" messageIds="390150350 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="3 3" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9">
+        <track channel="scale.x" window="8 10.3" range="2.35 3.45" keys="8:2.35 8:3.3999977 8.05:3.3999977 8.3:2.4000022 8.7:2.4000022 10:2.4000022 10.3:2.4000022"/>
+        <track channel="scale.y" window="8 10.3" range="2.35 3.45" keys="8:2.35 8:3.3999977 8.05:3.3999977 8.3:2.4000022 8.7:2.4000022 10:2.4000022 10.3:2.4000022"/>
+        <track channel="letterSpacing" window="8 10.3" range="-2 42" keys="8:-2 8:39.99991 8.05:39.99991 8.45:0.000091552734 8.7:0.000091552734 10:0.000091552734 10.3:0.000091552734"/>
+        <track channel="alpha" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.000002283603"/>
+      </layer>
+      <layer type="counter" id="15" translation="0 48 0" scale="0.9 0.9 1" color="0.95 0.8 0.45" animate="false false false true" anchorH="1" anchorV="1" letterSpacing="-2" fontId="7" shadowColor="0.04 0.035 0.03 0.9" shadowTextureFlags="1" mainTextureFlags="1" shadowOffset="3 3">
+        <track channel="alpha" window="8 10.3" range="-0.05 1.05" keys="8:-0.05 8:0.000002283603 8.3:0.000002283603 8.5:0.9999977 8.7:0.9999977 10:0.9999977 10.3:0.000002283603"/>
+      </layer>
+      <layer type="message" id="73" translation="0 112 0" scale="0.9 0.9 1" color="0.85 0.27 0.22" visible="false" animate="false false false true" messageFlags="0x80000000" mcdName="core" messageIds="567267367 0 0 0 0 0 0 0" anchorPacked="17" shadowOffset="3 3" renderAlign="1 1" shadowColor="0.04 0.035 0.03 0.9">
+        <track channel="alpha" window="9 10.3" range="-0.05 1.05" keys="9:-0.05 9:0.9999977 9.3:0.24999695 9.6:0.9999977 10:0.9999977 10.3:0.000002283603"/>
+      </layer>
+    </layer>
+  </layer>
+  <animations>
+    <anim index="0" start="0" end="0.45" layers="1 2 3 4"/>
+    <anim index="1" start="1" end="1.35" layers="1 2 3 4"/>
+    <anim index="2" start="2" end="2.15" layers="5"/>
+    <anim index="3" start="3" end="3.45" layers="6 7 8"/>
+    <anim index="4" start="4" end="4.4" layers="9 7"/>
+    <anim index="5" start="5" end="6" layers="10"/>
+    <anim index="6" start="7" end="7.6" loop="true" layers="7"/>
+    <anim index="7" start="8" end="8.7" layers="11 12 13 14 71 72 15"/>
+    <anim index="8" start="9" end="9.6" loop="true" layers="73"/>
+    <anim index="9" start="10" end="10.3" layers="11 12 13 71 72 15 73"/>
+  </animations>
+</uid>

@@ -1,0 +1,729 @@
+# Rank letter labels (shared across all languages)
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = ""
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_us"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_de"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_fr"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_es"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_it"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_cn"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_tw"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U1"
+lang = "_kr"
+text = "D"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = ""
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_us"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_de"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_fr"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_es"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_it"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_cn"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_tw"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U3"
+lang = "_kr"
+text = "C"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = ""
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_us"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_de"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_fr"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_es"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_it"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_cn"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_tw"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U5"
+lang = "_kr"
+text = "B"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = ""
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_us"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_de"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_fr"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_es"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_it"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_cn"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_tw"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U7"
+lang = "_kr"
+text = "A"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = ""
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_us"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_de"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_fr"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_es"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_it"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_cn"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_tw"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U9"
+lang = "_kr"
+text = "S"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = ""
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_us"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_de"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_fr"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_es"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_it"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_cn"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_tw"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ub"
+lang = "_kr"
+text = "SS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = ""
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_us"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_de"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_fr"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_es"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_it"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_cn"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_tw"
+text = "SSS"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ud"
+lang = "_kr"
+text = "SSS"
+
+# Rank D title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = ""
+text = "休眠"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_us"
+text = "Dormant"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_de"
+text = "Ruhend"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_fr"
+text = "En veille"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_es"
+text = "Latente"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_it"
+text = "Dormiente"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_cn"
+text = "休眠"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_tw"
+text = "休眠"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U2"
+lang = "_kr"
+text = "휴면"
+
+# Rank C title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = ""
+text = "戦闘準備完了"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_us"
+text = "Combat Ready"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_de"
+text = "Kampfbereit"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_fr"
+text = "Prêt au combat"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_es"
+text = "Listo para luchar"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_it"
+text = "Pronto alla lotta"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_cn"
+text = "战斗就绪"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_tw"
+text = "戰鬥就緒"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U4"
+lang = "_kr"
+text = "전투 준비"
+
+# Rank B title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = ""
+text = "突破"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_us"
+text = "Breach"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_de"
+text = "Durchbruch"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_fr"
+text = "Percée"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_es"
+text = "Brecha"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_it"
+text = "Breccia"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_cn"
+text = "突破"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_tw"
+text = "突破"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U6"
+lang = "_kr"
+text = "돌파"
+
+# Rank A title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = ""
+text = "強襲"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_us"
+text = "Assault"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_de"
+text = "Ansturm"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_fr"
+text = "Assaut"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_es"
+text = "Asalto"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_it"
+text = "Assalto"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_cn"
+text = "强袭"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_tw"
+text = "強襲"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_U8"
+lang = "_kr"
+text = "강습"
+
+# Rank S title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = ""
+text = "至高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_us"
+text = "Supreme"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_de"
+text = "Überlegen"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_fr"
+text = "Suprême"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_es"
+text = "Supremo"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_it"
+text = "Supremo"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_cn"
+text = "至高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_tw"
+text = "至高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ua"
+lang = "_kr"
+text = "지고"
+
+# Rank SS title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = ""
+text = "崇高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_us"
+text = "Sublime"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_de"
+text = "Erhaben"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_fr"
+text = "Sublime"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_es"
+text = "Sublime"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_it"
+text = "Sublime"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_cn"
+text = "崇高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_tw"
+text = "崇高"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uc"
+lang = "_kr"
+text = "숭고"
+
+# Rank SSS title
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = ""
+text = "人類に栄光あれ"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_us"
+text = "Glory to Mankind"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_de"
+text = "Ruhm der Menschheit"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_fr"
+text = "Gloire à l'humanité"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_es"
+text = "Gloria a la humanidad"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_it"
+text = "Gloria all'umanità"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_cn"
+text = "荣耀归于人类"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_tw"
+text = "榮耀歸於人類"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Ue"
+lang = "_kr"
+text = "인류에게 영광을"
+
+# Time Up banner text
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = ""
+text = "タイムアップ"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_us"
+text = "TIME UP"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_de"
+text = "ZEIT UM"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_fr"
+text = "TEMPS ÉCOULÉ"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_es"
+text = "TIEMPO AGOTADO"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_it"
+text = "TEMPO SCADUTO"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_cn"
+text = "时间到"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_tw"
+text = "時間到"
+
+[[localized_string]]
+event_name = "UIEnew13a7f2940000_Uf"
+lang = "_kr"
+text = "타임 업"
+
+# Quest list title (first 4 characters of quest name: score_fight__arena -> scor)
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = ""
+text = "スコアファイト"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_us"
+text = "Score Fight"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_de"
+text = "Score Fight"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_fr"
+text = "Score Fight"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_es"
+text = "Score Fight"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_it"
+text = "Score Fight"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_cn"
+text = "分数挑战"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_tw"
+text = "分數挑戰"
+
+[[localized_string]]
+event_name = "PAUSE_QUEST_NAME_scor"
+lang = "_kr"
+text = "스코어 파이트"

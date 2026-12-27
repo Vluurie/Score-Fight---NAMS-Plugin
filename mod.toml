@@ -1,0 +1,5 @@
+id = "score_fight"
+display_name = "Score Fight"
+author = "NAMS"
+version = "0.1.0"
+plugin = "score_fight.dll"

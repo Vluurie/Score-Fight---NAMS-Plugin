@@ -1,0 +1,6 @@
+[[hap_group]]
+name = "score_fight_disable_r120_enemies"
+room = 0x120
+groups = [0x7f9cecfa]
+phase = 0xe10
+subphases = ["score_fight"]

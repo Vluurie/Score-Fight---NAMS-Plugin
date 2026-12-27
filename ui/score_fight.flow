@@ -1,0 +1,868 @@
+{
+  "parts": [
+    {
+      "name": "rank_D",
+      "layer_id": 60
+    },
+    {
+      "name": "rank_C",
+      "layer_id": 61
+    },
+    {
+      "name": "rank_B",
+      "layer_id": 62
+    },
+    {
+      "name": "rank_A",
+      "layer_id": 63
+    },
+    {
+      "name": "rank_S",
+      "layer_id": 64
+    },
+    {
+      "name": "rank_SS",
+      "layer_id": 65
+    },
+    {
+      "name": "rank_SSS",
+      "layer_id": 66
+    },
+    {
+      "name": "banner",
+      "layer_id": 70
+    },
+    {
+      "name": "game_over",
+      "layer_id": 71
+    },
+    {
+      "name": "time_up",
+      "layer_id": 72
+    },
+    {
+      "name": "record",
+      "layer_id": 73
+    }
+  ],
+  "animations": [
+    {
+      "name": "enter",
+      "index": 0
+    },
+    {
+      "name": "exit",
+      "index": 1
+    },
+    {
+      "name": "kick",
+      "index": 2
+    },
+    {
+      "name": "rank_up",
+      "index": 3
+    },
+    {
+      "name": "rank_down",
+      "index": 4
+    },
+    {
+      "name": "gauge",
+      "index": 5
+    },
+    {
+      "name": "top_pulse",
+      "index": 6
+    },
+    {
+      "name": "banner_in",
+      "index": 7
+    },
+    {
+      "name": "new_record",
+      "index": 8
+    },
+    {
+      "name": "banner_out",
+      "index": 9
+    }
+  ],
+  "values": [
+    {
+      "name": "started",
+      "kind": "yes_no"
+    },
+    {
+      "name": "rank",
+      "kind": "number"
+    },
+    {
+      "name": "hit",
+      "kind": "yes_no"
+    },
+    {
+      "name": "game_over",
+      "kind": "yes_no"
+    },
+    {
+      "name": "time_up",
+      "kind": "yes_no"
+    },
+    {
+      "name": "new_record",
+      "kind": "yes_no"
+    },
+    {
+      "name": "leave",
+      "kind": "yes_no"
+    }
+  ],
+  "start": "waiting",
+  "states": [
+    {
+      "name": "waiting",
+      "enter": [
+        {
+          "play": {
+            "animation": "enter"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "leave"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "exit"
+              }
+            }
+          ],
+          "go": "gone"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "started"
+            }
+          },
+          "go": "rank_D"
+        }
+      ]
+    },
+    {
+      "name": "gone",
+      "rules": [
+        {
+          "when": {
+            "is_not": {
+              "value": "leave"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "enter"
+              }
+            }
+          ],
+          "go": "waiting"
+        }
+      ]
+    },
+    {
+      "name": "rank_D",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 0.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_D"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_C"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_C"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_C",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 1.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_C"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_B"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_B"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 0.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_C"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_D"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_D"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_B",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 2.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_B"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_A"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_A"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 1.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_B"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_C"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_C"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_A",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 3.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_A"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_S"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_S"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 2.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_A"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_B"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_B"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_S",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 4.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_S"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_SS"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_SS"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 3.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_S"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_A"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_A"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_SS",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "above": {
+              "value": "rank",
+              "number": 5.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_SS"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_SSS"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_up"
+              }
+            }
+          ],
+          "go": "rank_SSS"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 4.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_SS"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_S"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_S"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rank_SSS",
+      "enter": [
+        {
+          "loop": {
+            "animation": "top_pulse"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "game_over"
+            }
+          },
+          "go": "ended"
+        },
+        {
+          "when": {
+            "at_most": {
+              "value": "rank",
+              "number": 5.0
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "rank_SSS"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_SS"
+              }
+            },
+            {
+              "play": {
+                "animation": "rank_down"
+              }
+            }
+          ],
+          "go": "rank_SS"
+        },
+        {
+          "when": {
+            "is": {
+              "value": "hit"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "kick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ended",
+      "enter": [
+        {
+          "show": {
+            "part": "banner"
+          }
+        },
+        {
+          "play": {
+            "animation": "banner_in"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "time_up"
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "game_over"
+              }
+            },
+            {
+              "show": {
+                "part": "time_up"
+              }
+            }
+          ],
+          "go": "result"
+        },
+        {
+          "when": {
+            "is_not": {
+              "value": "time_up"
+            }
+          },
+          "do": [
+            {
+              "show": {
+                "part": "game_over"
+              }
+            },
+            {
+              "hide": {
+                "part": "time_up"
+              }
+            }
+          ],
+          "go": "result"
+        }
+      ]
+    },
+    {
+      "name": "result",
+      "rules": [
+        {
+          "when": {
+            "is": {
+              "value": "new_record"
+            }
+          },
+          "do": [
+            {
+              "show": {
+                "part": "record"
+              }
+            },
+            {
+              "loop": {
+                "animation": "new_record"
+              }
+            }
+          ],
+          "go": "record"
+        },
+        {
+          "when": {
+            "is_not": {
+              "value": "game_over"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "banner_out"
+              }
+            }
+          ],
+          "go": "closing"
+        }
+      ]
+    },
+    {
+      "name": "record",
+      "rules": [
+        {
+          "when": {
+            "is_not": {
+              "value": "game_over"
+            }
+          },
+          "do": [
+            {
+              "play": {
+                "animation": "banner_out"
+              }
+            }
+          ],
+          "go": "closing"
+        }
+      ]
+    },
+    {
+      "name": "closing",
+      "rules": [
+        {
+          "when": {
+            "ended": {
+              "animation": "banner_out"
+            }
+          },
+          "do": [
+            {
+              "hide": {
+                "part": "banner"
+              }
+            },
+            {
+              "hide": {
+                "part": "record"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_D"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_C"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_B"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_A"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_S"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_SS"
+              }
+            },
+            {
+              "hide": {
+                "part": "rank_SSS"
+              }
+            },
+            {
+              "show": {
+                "part": "rank_D"
+              }
+            }
+          ],
+          "go": "rank_D"
+        }
+      ]
+    }
+  ]
+}

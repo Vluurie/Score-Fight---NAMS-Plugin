@@ -1,0 +1,13 @@
+[[mesh_visibility]]
+name      = "score_fight_hide_broken"
+meshes    = ["deadarm", "g10822break_02", "g10822break_03"]
+hide      = true
+phase     = 0xe10
+subphases = ["score_fight"]
+
+[[mesh_visibility]]
+name      = "score_fight_show_unbroken"
+meshes    = ["g10822break_01"]
+hide      = false
+phase     = 0xe10
+subphases = ["score_fight"]
