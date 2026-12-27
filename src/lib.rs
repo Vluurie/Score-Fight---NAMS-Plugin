@@ -3,6 +3,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use nams_sdk::arc_swap::{ArcSwap, ArcSwapOption};
+use nams_sdk::entities::eObj;
+use nams_sdk::events::{EnemyDamageEvent, PlayerDamageEvent};
 use nams_sdk::input::{GamePadButton, GamepadInput, KeyboardInput};
 use nams_sdk::progress::phasegroups::Subphase;
 use nams_sdk::services::host_services;
@@ -10,11 +12,14 @@ use nams_sdk::threads::{PluginLoad, Scene, Update};
 use nams_sdk::types::Hw::KeyCode;
 use nams_sdk::{OnUpdateResult, plugin_config};
 
+use crate::config::ScoreFightConfig;
 use crate::score_fight::{
-    ScoreFightState, clear_save_ban, clear_trial_freeze, process_score_fight, restore_arena_music,
+    ScoreFightState, clear_save_ban, clear_trial_freeze, process_score_fight,
+    release_preloaded_objects, restore_arena_music,
 };
 use crate::storage::{load_high_scores, merge_high_scores, save_high_scores_async};
 
+mod config;
 mod hud;
 mod prompt_hud;
 mod score_fight;
@@ -27,6 +32,8 @@ const SCORE_BYTES: usize = 4;
 #[derive(Default)]
 pub struct ScoreFightPlugin {
     state: ArcSwap<ScoreFightState>,
+    pub(crate) config: ArcSwap<ScoreFightConfig>,
+    pub(crate) preloaded_objects: ArcSwap<Vec<(eObj, i32)>>,
     return_phase: ArcSwapOption<Subphase>,
     pub(crate) start_requested: AtomicBool,
     pub(crate) exit_requested: AtomicBool,
@@ -42,6 +49,8 @@ plugin_config!("score_fight", ScoreFightPlugin, |options| {
     options.set_on_init(on_init);
     options.set_pre_update(on_pre_update);
     options.set_on_input(on_input);
+    options.set_on_enemy_damage(on_enemy_damage);
+    options.set_on_player_damage(on_player_damage);
     options.set_on_save_write(on_save_write);
     options.set_on_save_loaded(on_save_loaded);
     options.set_on_shutdown(on_shutdown);
@@ -54,6 +63,25 @@ fn on_init(_load: &mut PluginLoad) {
         next.high_scores = persisted;
         next
     });
+    config::register_ruby_api();
+}
+
+fn on_enemy_damage(event: &EnemyDamageEvent) -> i32 {
+    let plugin = get_plugin_state();
+    let state = plugin.state.load();
+    if !(state.in_arena && state.started && !state.game_over) {
+        return event.damage;
+    }
+    plugin.config.load().scale_enemy_damage(event.damage)
+}
+
+fn on_player_damage(event: &PlayerDamageEvent) -> i32 {
+    let plugin = get_plugin_state();
+    let state = plugin.state.load();
+    if !(state.in_arena && state.started && !state.game_over) {
+        return event.damage;
+    }
+    plugin.config.load().scale_player_damage(event.damage)
 }
 
 fn on_pre_update(scene: &mut Scene) -> OnUpdateResult {
@@ -198,6 +226,8 @@ fn on_save_loaded(slot: i32) {
 }
 
 fn on_shutdown() {
+    config::unregister_ruby_api();
+    release_preloaded_objects();
     clear_save_ban();
     clear_trial_freeze();
     restore_arena_music();

@@ -1,0 +1,3 @@
+[[mod_script]]
+name = "config"
+file = "scripts/score_fight_config.rb"

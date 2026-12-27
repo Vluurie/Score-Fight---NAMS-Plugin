@@ -1,25 +1,30 @@
 use std::collections::{HashMap, HashSet};
+use std::f32::consts::{FRAC_PI_2, TAU};
 use std::ffi::CStr;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use nams_sdk::audio::sound::play_background_music;
-use nams_sdk::entities::{TerrainChunk, get_all_behaviors_mut};
+use nams_sdk::entities::{TerrainChunk, eObj, get_all_behaviors_mut};
 use nams_sdk::hap::system::HapSystem;
 use nams_sdk::progress::phase::PhaseRef;
 use nams_sdk::progress::phasegroups::{Subphase, phase_jump};
 use nams_sdk::progress::scenestate::{clear_scene_state, has_scene_state, set_scene_state};
 use nams_sdk::runtime::sys::scene_time_scale;
 use nams_sdk::threads::Scene;
+use nams_sdk::tracing::warn;
 use nams_sdk::types::Fw::MainSceneState;
+use nams_sdk::types::Hw::cVec3;
 use nams_sdk::types::cModel::Behavior::BAB::BehaviorAppBase;
 use nams_sdk::types::cModel::Behavior::EmBase::EmBase;
-use nams_sdk::types::cModel::Entity::EntityHandle;
+use nams_sdk::types::cModel::Behavior::cObj;
+use nams_sdk::types::cModel::Entity::{EntityHandle, SceneEntitySystem, SpawnData};
 use nams_sdk::types::hap::hap_action_state;
 use nams_sdk::types::lib::Game::{STA_FLAGS_BITS_0, STA_FLAGS_BITS_1, STOP_FLAGS_BITS_0};
 use nams_sdk::world::loaded_rooms::get_current_room_no;
 use nams_sdk::{game_globals, get_player, play_sound};
 
+use crate::config::{CustomEnemySpec, ScoreFightConfig};
 use crate::get_plugin_state;
 use crate::hud::show_hud;
 use crate::prompt_hud;
@@ -36,6 +41,16 @@ const RESISTANCE_CAMP_ROOM: u32 = 0x110;
 const ENEMY_SET_ACTION_TYPE: u32 = 0x6b;
 const FRAMES_PER_SECOND: f32 = 60.0;
 const ENTER_SETTLE_SECS: f32 = 0.2;
+const CUSTOM_WAVE_LOAD_TIMEOUT_SECS: f32 = 10.0;
+const ARENA_CENTER_X: f32 = -648.0;
+const ARENA_FLOOR_Y: f32 = 0.5;
+const ARENA_CENTER_Z: f32 = 451.0;
+const ARENA_MIN_X: f32 = -668.0;
+const ARENA_MAX_X: f32 = -628.0;
+const ARENA_MIN_Z: f32 = 433.0;
+const ARENA_MAX_Z: f32 = 469.0;
+const ARENA_PLAYER_SPAWN_X: f32 = -648.3;
+const ARENA_PLAYER_SPAWN_Z: f32 = 464.05;
 pub(crate) const ROUND_DURATION_SECS: f32 = 300.0;
 pub(crate) const TOP_RANK: usize = 6;
 pub(crate) const RANK_MULTIPLIERS: [f32; 7] = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
@@ -92,12 +107,19 @@ pub(crate) struct ScoreFightState {
     pub(crate) new_record: bool,
     pub(crate) in_arena: bool,
     pub(crate) timer: f32,
+    round_duration: f32,
     enter_delay: f32,
     music_stage: MusicStage,
     pub(crate) high_scores: [i32; 3],
     hp_cache: HashMap<u32, i32>,
     level_synced: HashSet<u32>,
     arena_terrain_handles: Vec<EntityHandle>,
+    custom_waves_active: bool,
+    custom_waves_plan: Vec<Vec<CustomEnemySpec>>,
+    custom_wave_cursor: usize,
+    custom_wave_loading: bool,
+    custom_wave_load_wait: f32,
+    custom_wave_enemies: Vec<EntityHandle>,
     prev_player_hp: i32,
     pub(crate) waves_completed: u32,
     pub(crate) total_damage_dealt: i64,
@@ -117,12 +139,19 @@ impl ScoreFightState {
             new_record: false,
             in_arena: false,
             timer: ROUND_DURATION_SECS,
+            round_duration: ROUND_DURATION_SECS,
             enter_delay: 0.0,
             music_stage: MusicStage::None,
             high_scores: [0; 3],
             hp_cache: HashMap::new(),
             level_synced: HashSet::new(),
             arena_terrain_handles: Vec::new(),
+            custom_waves_active: false,
+            custom_waves_plan: Vec::new(),
+            custom_wave_cursor: 0,
+            custom_wave_loading: false,
+            custom_wave_load_wait: 0.0,
+            custom_wave_enemies: Vec::new(),
             prev_player_hp: 0,
             waves_completed: 0,
             total_damage_dealt: 0,
@@ -137,6 +166,8 @@ impl ScoreFightState {
             && !self.game_over
             && self.enter_delay == 0.0
             && self.music_stage == MusicStage::None
+            && !self.custom_waves_active
+            && self.custom_wave_enemies.is_empty()
     }
 
     pub(crate) fn reset(&mut self) {
@@ -218,6 +249,68 @@ impl ScoreFightState {
         let mut frame_damage = 0i32;
         let mut seen_handles: Vec<u32> = Vec::new();
         let mut alive_count = 0u32;
+
+        if self.custom_waves_active {
+            for enemy in &self.custom_wave_enemies {
+                let handle_id = enemy.handle;
+                if handle_id == 0 {
+                    continue;
+                }
+                seen_handles.push(handle_id);
+                match read_enemy_hp(enemy) {
+                    Some(hp) => {
+                        if hp > 0 {
+                            alive_count += 1;
+                        }
+                        if let Some(&prev_hp) = self.hp_cache.get(&handle_id)
+                            && hp < prev_hp
+                        {
+                            frame_damage += prev_hp - hp;
+                        }
+                        self.hp_cache.insert(handle_id, hp);
+                    }
+                    None => {
+                        if let Some(prev_hp) = self.hp_cache.remove(&handle_id)
+                            && prev_hp > 0
+                        {
+                            frame_damage += prev_hp;
+                        }
+                    }
+                }
+            }
+
+            let stale: Vec<u32> = self
+                .hp_cache
+                .keys()
+                .filter(|k| !seen_handles.contains(k))
+                .copied()
+                .collect();
+            for handle_id in stale {
+                if let Some(prev_hp) = self.hp_cache.remove(&handle_id)
+                    && prev_hp > 0
+                {
+                    frame_damage += prev_hp;
+                }
+            }
+
+            if !self.custom_wave_loading
+                && !self.custom_wave_enemies.is_empty()
+                && alive_count == 0
+            {
+                self.custom_wave_enemies.clear();
+                self.waves_completed += 1;
+                self.custom_wave_cursor += 1;
+            }
+            self.enemies_alive = alive_count;
+            let wave_count = self.custom_waves_plan.len();
+            self.current_wave_index = if wave_count > 0 {
+                (self.custom_wave_cursor % wave_count) as i32
+            } else {
+                -1
+            };
+            return frame_damage;
+        }
+
         let mut completed = 0u32;
         let mut any_active = false;
 
@@ -429,6 +522,7 @@ fn take_exit_requested() -> bool {
 }
 
 fn exit_arena(state: &mut ScoreFightState) {
+    release_preloaded_objects();
     clear_trial_freeze();
     clear_save_ban();
     restore_arena_music();
@@ -451,13 +545,22 @@ fn post_bgm(event: &CStr) {
     play_background_music(event, 0);
 }
 
-fn desired_combat_music_stage(current: MusicStage, timer: f32, rank: usize) -> MusicStage {
-    let elapsed = (ROUND_DURATION_SECS - timer).max(0.0);
-    let target = if timer <= 80.0 || rank >= TOP_RANK {
+fn desired_combat_music_stage(
+    current: MusicStage,
+    timer: f32,
+    round_duration: f32,
+    rank: usize,
+) -> MusicStage {
+    let duration = round_duration.max(1.0);
+    let elapsed = (duration - timer).max(0.0);
+    let overdrive_timer = (duration * (80.0 / ROUND_DURATION_SECS)).min(80.0);
+    let climax_elapsed = duration * (135.0 / ROUND_DURATION_SECS);
+    let dynamic_elapsed = duration * (60.0 / ROUND_DURATION_SECS);
+    let target = if timer <= overdrive_timer || rank >= TOP_RANK {
         MusicStage::Overdrive
-    } else if elapsed >= 135.0 || rank >= 4 {
+    } else if elapsed >= climax_elapsed || rank >= 4 {
         MusicStage::Climax
-    } else if elapsed >= 60.0 || rank >= 2 {
+    } else if elapsed >= dynamic_elapsed || rank >= 2 {
         MusicStage::Dynamic
     } else {
         MusicStage::Opening
@@ -604,21 +707,170 @@ fn sync_arena_floor_collision(handles: &mut Vec<EntityHandle>) {
     }
 }
 
-fn sync_enemy_levels_to_player(scene: &Scene<'_>, level_synced: &mut HashSet<u32>) {
+pub(crate) fn arena_ring_position(slot: usize, total: usize) -> [f32; 3] {
+    let radius = if total <= 3 {
+        10.0
+    } else if total <= 8 {
+        14.0
+    } else {
+        17.0
+    };
+    let count = total.max(1) as f32;
+    let angle = -FRAC_PI_2 + TAU * (slot as f32) / count;
+    let x = (ARENA_CENTER_X + radius * angle.cos()).clamp(ARENA_MIN_X, ARENA_MAX_X);
+    let z = (ARENA_CENTER_Z + radius * angle.sin()).clamp(ARENA_MIN_Z, ARENA_MAX_Z);
+    [x, ARENA_FLOOR_Y, z]
+}
+
+fn yaw_towards_player(pos: [f32; 3]) -> f32 {
+    let (target_x, target_z) = get_player()
+        .map(|player| {
+            let p = player.get_pos();
+            (p.x, p.z)
+        })
+        .unwrap_or((ARENA_PLAYER_SPAWN_X, ARENA_PLAYER_SPAWN_Z));
+    (target_x - pos[0]).atan2(target_z - pos[2])
+}
+
+fn ensure_object_preloaded(obj_id: eObj, set_type: i32) {
+    let plugin = get_plugin_state();
+    let entry = (obj_id, set_type);
+    if plugin.preloaded_objects.load().contains(&entry) {
+        return;
+    }
+    let mut added = false;
+    plugin.preloaded_objects.rcu(|current| {
+        let mut next = Vec::clone(current);
+        if !next.contains(&entry) {
+            next.push(entry);
+            added = true;
+        }
+        next
+    });
+    if added {
+        game_globals().g_ObjReadManager.request_start(obj_id, set_type);
+    }
+}
+
+pub(crate) fn release_preloaded_objects() {
+    let released = get_plugin_state()
+        .preloaded_objects
+        .swap(Arc::new(Vec::new()));
+    if released.is_empty() {
+        return;
+    }
+    let manager = &mut game_globals().g_ObjReadManager;
+    for &(obj_id, set_type) in released.iter() {
+        manager.decrement(obj_id, set_type);
+    }
+}
+
+fn tick_custom_waves(state: &mut ScoreFightState, dt: f32) {
+    if !state.custom_waves_active || state.custom_waves_plan.is_empty() {
+        return;
+    }
+    let wave_idx = state.custom_wave_cursor % state.custom_waves_plan.len();
+    let wave = state.custom_waves_plan[wave_idx].clone();
+
+    if state.custom_wave_enemies.is_empty() && !state.custom_wave_loading {
+        for spec in &wave {
+            ensure_object_preloaded(spec.obj_id, spec.set_type as i32);
+        }
+        state.custom_wave_loading = true;
+        state.custom_wave_load_wait = 0.0;
+    }
+
+    if !state.custom_wave_loading {
+        return;
+    }
+
+    let mut all_loaded = true;
+    for spec in &wave {
+        if !game_globals()
+            .g_ObjReadManager
+            .is_loaded(spec.obj_id, spec.set_type as i32)
+        {
+            all_loaded = false;
+            break;
+        }
+    }
+    if !all_loaded {
+        state.custom_wave_load_wait += dt / FRAMES_PER_SECOND;
+        if state.custom_wave_load_wait < CUSTOM_WAVE_LOAD_TIMEOUT_SECS {
+            return;
+        }
+        for spec in &wave {
+            if !game_globals()
+                .g_ObjReadManager
+                .is_loaded(spec.obj_id, spec.set_type as i32)
+            {
+                warn!(
+                    "score_fight timed out loading custom wave enemy {:?} (set_type={})",
+                    spec.obj_id, spec.set_type
+                );
+            }
+        }
+    }
+
+    for (idx, spec) in wave.iter().enumerate() {
+        if !game_globals()
+            .g_ObjReadManager
+            .is_loaded(spec.obj_id, spec.set_type as i32)
+        {
+            continue;
+        }
+        let pos = spec
+            .pos
+            .unwrap_or_else(|| arena_ring_position(idx, wave.len()));
+        let yaw = yaw_towards_player(pos);
+        let pos_vec = cVec3::new(pos[0], pos[1], pos[2]);
+        let mut spawn_data = SpawnData::new()
+            .with_position(pos_vec)
+            .with_rot_euler(&cVec3::new(0.0, yaw, 0.0))
+            .with_set_type(spec.set_type)
+            .build();
+        if let Some(ent) = SceneEntitySystem::spawn_entity(c"", spec.obj_id, &mut spawn_data) {
+            if let Some(obj) = ent.get_behavior_mut::<cObj>() {
+                obj.set_pos(pos_vec);
+            }
+            state.custom_wave_enemies.push(ent.handle);
+        }
+    }
+
+    state.custom_wave_loading = false;
+    state.custom_wave_load_wait = 0.0;
+    if state.custom_wave_enemies.is_empty() {
+        state.custom_wave_cursor += 1;
+    }
+}
+
+fn sync_enemy_stats(scene: &Scene<'_>, cfg: &ScoreFightConfig, state: &mut ScoreFightState) {
     let player_level = get_player().map(|player| player.level()).unwrap_or(1);
-    let waves = wave_actions(scene).unwrap_or_default();
-    for enemy in waves
-        .iter()
-        .filter(|wave| !wave.done)
-        .flat_map(|wave| &wave.enemies)
-    {
+    let target_level = cfg.target_enemy_level(player_level);
+    let handles: Vec<EntityHandle> = if state.custom_waves_active {
+        state.custom_wave_enemies.clone()
+    } else {
+        wave_actions(scene)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|wave| !wave.done)
+            .flat_map(|wave| wave.enemies)
+            .collect()
+    };
+
+    for enemy in handles {
         let handle_id = enemy.handle;
-        if handle_id == 0 || level_synced.contains(&handle_id) {
+        if handle_id == 0 || state.level_synced.contains(&handle_id) {
             continue;
         }
         if let Some(em) = enemy.get_behavior_mut::<EmBase>() {
-            em.set_level(player_level);
-            level_synced.insert(handle_id);
+            em.set_level(target_level);
+            let base_max_hp = em.max_health();
+            let scaled_hp = cfg.scale_enemy_max_hp(base_max_hp);
+            if scaled_hp != base_max_hp {
+                em.init_health(scaled_hp);
+            }
+            state.level_synced.insert(handle_id);
         }
     }
 }
@@ -713,6 +965,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
     }
 
     if !in_phase {
+        release_preloaded_objects();
         clear_trial_freeze();
         clear_save_ban();
         restore_arena_music();
@@ -721,7 +974,8 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
         clear_active_quest_state();
         take_start_requested();
         take_exit_requested();
-        if state.started || state.game_over || state.enter_delay > 0.0 {
+        if state.started || state.game_over || state.enter_delay > 0.0 || state.custom_waves_active
+        {
             state.reset();
         }
         return false;
@@ -730,6 +984,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
     let is_loading =
         game_globals().SCENE_MANAGER.scene_state == MainSceneState::STATE_LOADINGSCREEN;
     if is_loading {
+        release_preloaded_objects();
         clear_trial_freeze();
         clear_save_ban();
         prompt_hud::hide();
@@ -740,6 +995,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
             || state.game_over
             || state.enter_delay > 0.0
             || state.music_stage != MusicStage::None
+            || state.custom_waves_active
         {
             state.reset();
         }
@@ -757,6 +1013,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
             return false;
         }
         if take_start_requested() {
+            release_preloaded_objects();
             clear_trial_freeze();
             prompt_hud::hide();
             state.reset();
@@ -768,9 +1025,12 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
         return false;
     }
 
+    let cfg = get_plugin_state().config.load();
     if !state.started {
         clear_active_quest_state();
         apply_music_stage(state, MusicStage::Ready);
+        state.round_duration = cfg.round_duration_secs;
+        state.timer = cfg.round_duration_secs;
         if take_exit_requested() {
             exit_arena(state);
             return false;
@@ -778,9 +1038,20 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
         if take_start_requested() {
             clear_trial_freeze();
             prompt_hud::hide();
-            state.timer = ROUND_DURATION_SECS;
+            state.round_duration = cfg.round_duration_secs;
+            state.timer = cfg.round_duration_secs;
             state.started = true;
-            set_scene_state(QUEST_ACTIVE_STATE);
+            if cfg.has_custom_waves() {
+                state.custom_waves_active = true;
+                state.custom_waves_plan = cfg.ordered_custom_waves();
+                state.custom_wave_cursor = 0;
+                state.custom_wave_loading = false;
+                state.custom_wave_load_wait = 0.0;
+                state.custom_wave_enemies.clear();
+            } else {
+                state.custom_waves_active = false;
+                set_scene_state(QUEST_ACTIVE_STATE);
+            }
             apply_music_stage(state, MusicStage::Opening);
             if let Some(player) = get_player() {
                 state.prev_player_hp = player.get_health_player();
@@ -803,8 +1074,11 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
     if is_combat_paused() {
         return false;
     }
-    sync_enemy_levels_to_player(scene, &mut state.level_synced);
     let dt = scene_time_scale();
+    if state.custom_waves_active {
+        tick_custom_waves(state, dt);
+    }
+    sync_enemy_stats(scene, &cfg, state);
     let scores_changed = state.tick(scene, dt);
 
     if state.game_over {
@@ -813,7 +1087,12 @@ fn run_score_fight_tick(scene: &Scene<'_>, state: &mut ScoreFightState) -> bool 
         apply_music_stage(state, MusicStage::Ended);
         prompt_hud::show_restart();
     } else {
-        let next_music = desired_combat_music_stage(state.music_stage, state.timer, state.rank);
+        let next_music = desired_combat_music_stage(
+            state.music_stage,
+            state.timer,
+            state.round_duration,
+            state.rank,
+        );
         apply_music_stage(state, next_music);
         prompt_hud::hide();
     }
@@ -831,8 +1110,9 @@ mod tests {
     use nams_sdk::progress::scenestate::crc32;
 
     use super::{
-        FRAMES_PER_SECOND, MusicStage, RANK_MULTIPLIERS, ROUND_DURATION_SECS, STYLE_AFTER_HIT,
-        STYLE_AFTER_RANK_DOWN, STYLE_AFTER_RANK_UP, ScoreFightState, TOP_RANK,
+        ARENA_MAX_X, ARENA_MAX_Z, ARENA_MIN_X, ARENA_MIN_Z, FRAMES_PER_SECOND, MusicStage,
+        RANK_MULTIPLIERS, ROUND_DURATION_SECS, STYLE_AFTER_HIT, STYLE_AFTER_RANK_DOWN,
+        STYLE_AFTER_RANK_UP, ScoreFightState, TOP_RANK, arena_ring_position,
         desired_combat_music_stage, trial_stop_flags,
     };
 
@@ -1007,39 +1287,71 @@ mod tests {
     #[test]
     fn music_stage_escalates_with_time_and_rank_monotonically() {
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Ready, 300.0, 0),
+            desired_combat_music_stage(MusicStage::Ready, 300.0, 300.0, 0),
             MusicStage::Opening
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Opening, 240.0, 0),
+            desired_combat_music_stage(MusicStage::Opening, 240.0, 300.0, 0),
             MusicStage::Dynamic
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Opening, 290.0, 2),
+            desired_combat_music_stage(MusicStage::Opening, 290.0, 300.0, 2),
             MusicStage::Dynamic
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Dynamic, 165.0, 0),
+            desired_combat_music_stage(MusicStage::Dynamic, 165.0, 300.0, 0),
             MusicStage::Climax
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Dynamic, 290.0, 4),
+            desired_combat_music_stage(MusicStage::Dynamic, 290.0, 300.0, 4),
             MusicStage::Climax
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Climax, 80.0, 0),
+            desired_combat_music_stage(MusicStage::Climax, 80.0, 300.0, 0),
             MusicStage::Overdrive
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Opening, 290.0, TOP_RANK),
+            desired_combat_music_stage(MusicStage::Opening, 290.0, 300.0, TOP_RANK),
             MusicStage::Overdrive
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Climax, 290.0, 0),
+            desired_combat_music_stage(MusicStage::Climax, 290.0, 300.0, 0),
             MusicStage::Climax
         );
         assert_eq!(
-            desired_combat_music_stage(MusicStage::Overdrive, 290.0, 0),
+            desired_combat_music_stage(MusicStage::Overdrive, 290.0, 300.0, 0),
+            MusicStage::Overdrive
+        );
+    }
+
+    #[test]
+    fn arena_ring_positions_stay_within_factory_bounds() {
+        for total in [1usize, 3, 6, 12] {
+            for slot in 0..total {
+                let pos = arena_ring_position(slot, total);
+                assert!(pos[0] >= ARENA_MIN_X && pos[0] <= ARENA_MAX_X);
+                assert!(pos[2] >= ARENA_MIN_Z && pos[2] <= ARENA_MAX_Z);
+                assert!(pos[1].is_finite());
+            }
+        }
+    }
+
+    #[test]
+    fn music_stage_scales_with_custom_duration() {
+        assert_eq!(
+            desired_combat_music_stage(MusicStage::Ready, 60.0, 60.0, 0),
+            MusicStage::Opening
+        );
+        assert_eq!(
+            desired_combat_music_stage(MusicStage::Opening, 48.0, 60.0, 0),
+            MusicStage::Dynamic
+        );
+        assert_eq!(
+            desired_combat_music_stage(MusicStage::Dynamic, 33.0, 60.0, 0),
+            MusicStage::Climax
+        );
+        assert_eq!(
+            desired_combat_music_stage(MusicStage::Climax, 16.0, 60.0, 0),
             MusicStage::Overdrive
         );
     }
