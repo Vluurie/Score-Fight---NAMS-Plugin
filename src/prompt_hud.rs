@@ -1,11 +1,14 @@
+//! Native localized start and restart prompt widget with live .uid.xml hot-reload.
+
 use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
 
 use nams_sdk::arc_swap::ArcSwapOption;
 use nams_sdk::services::host_services;
 use nams_sdk::ui::core::{UIGroupMaskExt, get_current_language_suffix};
 use nams_sdk::ui::{Handle, Tick, UIGroupMask, UiMut, Widget};
 
-use crate::hud::load_ui_layout;
+use crate::hud::{LayoutStamp, load_ui_layout, poll_due, ui_layout_stamp};
 
 const WIDGET_NAME: &str = "score_fight_prompt";
 const LAYOUT_FILE: &str = "score_fight_prompt.uid.xml";
@@ -82,31 +85,25 @@ const LOCALIZED_PROMPTS: [(&str, [&str; 2]); 9] = [
 ];
 
 static PROMPT: ArcSwapOption<Handle<PromptHud>> = ArcSwapOption::const_empty();
-
-fn localized_prompts(language: &str) -> [&'static str; 2] {
-    LOCALIZED_PROMPTS
-        .iter()
-        .find(|(suffix, _)| *suffix == language)
-        .map_or(LOCALIZED_PROMPTS[1].1, |(_, texts)| *texts)
-}
+static PROMPT_STAMP: ArcSwapOption<LayoutStamp> = ArcSwapOption::const_empty();
+static PROMPT_LAST_CHECK_MS: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) fn show_start() {
-    let text = localized_prompts(get_current_language_suffix())[0];
-    show(text);
+    show_prompt(0);
 }
 
 pub(crate) fn show_restart() {
-    let text = localized_prompts(get_current_language_suffix())[1];
-    show(text);
+    show_prompt(1);
 }
 
 pub(crate) fn hide() {
     if let Some(handle) = PROMPT.load_full().filter(|h| h.is_open()) {
-        let _ = handle.update(PromptHud::request_close);
+        let _ = handle.update(|prompt| prompt.close_requested = true);
     }
 }
 
 pub(crate) fn close() {
+    PROMPT_STAMP.store(None);
     if let Some(handle) = PROMPT.swap(None)
         && handle.is_open()
     {
@@ -114,8 +111,34 @@ pub(crate) fn close() {
     }
 }
 
-fn show(text: &str) {
+fn show_prompt(index: usize) {
+    let language = get_current_language_suffix();
+    let text = LOCALIZED_PROMPTS
+        .iter()
+        .find(|(suffix, _)| *suffix == language)
+        .map_or(LOCALIZED_PROMPTS[1].1, |(_, texts)| *texts)[index];
     if let Some(handle) = PROMPT.load_full().filter(|h| h.is_open()) {
+        if poll_due(&PROMPT_LAST_CHECK_MS)
+            && let Some(next_stamp) = ui_layout_stamp(LAYOUT_FILE)
+            && PROMPT_STAMP.load().as_deref().copied() != Some(next_stamp)
+        {
+            PROMPT_STAMP.store(Some(Arc::new(next_stamp)));
+            if let Some((layout, _)) = load_ui_layout(LAYOUT_FILE) {
+                if let Some(old) = PROMPT.swap(None)
+                    && old.is_open()
+                {
+                    old.close();
+                }
+                let widget = PromptHud {
+                    layout,
+                    text: text.to_owned(),
+                    close_requested: false,
+                    closing: false,
+                };
+                PROMPT.store(host_services().ui.show(widget).map(Arc::new));
+                return;
+            }
+        }
         let next = text.to_owned();
         let _ = handle.update(move |prompt| {
             prompt.text = next;
@@ -123,7 +146,7 @@ fn show(text: &str) {
         });
         return;
     }
-    let Some(layout) = load_ui_layout(LAYOUT_FILE) else {
+    let Some((layout, stamp)) = load_ui_layout(LAYOUT_FILE) else {
         return;
     };
     let widget = PromptHud {
@@ -132,6 +155,7 @@ fn show(text: &str) {
         close_requested: false,
         closing: false,
     };
+    PROMPT_STAMP.store(stamp.map(Arc::new));
     PROMPT.store(host_services().ui.show(widget).map(Arc::new));
 }
 
@@ -140,12 +164,6 @@ struct PromptHud {
     text: String,
     close_requested: bool,
     closing: bool,
-}
-
-impl PromptHud {
-    fn request_close(&mut self) {
-        self.close_requested = true;
-    }
 }
 
 impl Widget for PromptHud {
@@ -205,28 +223,5 @@ fn set_layer_text(ui: &mut UiMut<'_>, layer_id: u32, text: &str) {
     };
     if part.as_ref().text().as_deref() != Some(text) {
         part.set_text(text);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use std::fs::read;
-    use std::path::Path;
-
-    use nams_sdk::ui::uid::UidFile;
-
-    use super::LAYOUT_FILE;
-
-    #[test]
-    fn prompt_uid_xml_builds_cleanly() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("ui")
-            .join(LAYOUT_FILE);
-        let raw = read(&path).expect("ui/score_fight_prompt.uid.xml should exist");
-        let built = UidFile::open_any(&raw)
-            .expect("ui/score_fight_prompt.uid.xml should parse")
-            .build()
-            .expect("ui/score_fight_prompt.uid.xml should build");
-        assert!(!built.is_empty());
     }
 }

@@ -1,15 +1,15 @@
+//! Score Fight NAMS SDK plugin entry point and host lifecycle callbacks.
+
 #![allow(linker_messages)]
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 
 use nams_sdk::arc_swap::{ArcSwap, ArcSwapOption};
 use nams_sdk::entities::eObj;
 use nams_sdk::events::{EnemyDamageEvent, PlayerDamageEvent};
-use nams_sdk::input::{GamePadButton, GamepadInput, KeyboardInput};
 use nams_sdk::progress::phasegroups::Subphase;
 use nams_sdk::services::host_services;
-use nams_sdk::threads::{PluginLoad, Scene, Update};
-use nams_sdk::types::Hw::KeyCode;
+use nams_sdk::threads::{PluginLoad, Scene};
 use nams_sdk::{OnUpdateResult, plugin_config};
 
 use crate::config::ScoreFightConfig;
@@ -21,6 +21,7 @@ use crate::storage::{load_high_scores, merge_high_scores, save_high_scores_async
 
 mod config;
 mod hud;
+mod input;
 mod prompt_hud;
 mod score_fight;
 mod storage;
@@ -31,24 +32,36 @@ const SCORE_BYTES: usize = 4;
 
 #[derive(Default)]
 pub struct ScoreFightPlugin {
-    state: ArcSwap<ScoreFightState>,
+    /// Lock-free snapshot of the current arena and round state.
+    pub(crate) state: ArcSwap<ScoreFightState>,
+    /// Active Ruby-driven combat multipliers, round duration, and custom wave list.
     pub(crate) config: ArcSwap<ScoreFightConfig>,
+    /// `(eObj, set_type)` pairs currently holding a `g_ObjReadManager` preload reference.
     pub(crate) preloaded_objects: ArcSwap<Vec<(eObj, i32)>>,
-    return_phase: ArcSwapOption<Subphase>,
+    /// Last Resistance Camp subphase visited before entering the arena, used on exit.
+    pub(crate) return_phase: ArcSwapOption<Subphase>,
+    /// Set by input handling when `Start` or `Enter` is pressed on a prompt.
     pub(crate) start_requested: AtomicBool,
+    /// Set by input handling when `Back` or `Esc` is pressed on a prompt.
     pub(crate) exit_requested: AtomicBool,
+    /// True while `trial_stop_flags()` are applied on the start or restart prompt.
     pub(crate) trial_frozen: AtomicBool,
-    suppress_pad_start: AtomicBool,
-    suppress_pad_back: AtomicBool,
-    suppress_key_escape: AtomicBool,
+    /// True while swallowing remaining edges of `PAD_START` until the button is released.
+    pub(crate) suppress_pad_start: AtomicBool,
+    /// True while swallowing remaining edges of `PAD_BACK` until the button is released.
+    pub(crate) suppress_pad_back: AtomicBool,
+    /// True while swallowing remaining edges of `KEY_ESCAPE` until the key is released.
+    pub(crate) suppress_key_escape: AtomicBool,
+    /// True while `STA_SAVE_BAN` is active inside the arena.
     pub(crate) save_banned: AtomicBool,
+    /// True while `BGM_Transition_Ignore_On` is active and must be restored on exit.
     pub(crate) music_locked: AtomicBool,
 }
 
 plugin_config!("score_fight", ScoreFightPlugin, |options| {
     options.set_on_init(on_init);
     options.set_pre_update(on_pre_update);
-    options.set_on_input(on_input);
+    options.set_on_input(input::on_input);
     options.set_on_enemy_damage(on_enemy_damage);
     options.set_on_player_damage(on_player_damage);
     options.set_on_save_write(on_save_write);
@@ -64,6 +77,11 @@ fn on_init(_load: &mut PluginLoad) {
         next
     });
     config::register_ruby_api();
+}
+
+fn on_pre_update(scene: &mut Scene) -> OnUpdateResult {
+    process_score_fight(scene);
+    OnUpdateResult::Normal
 }
 
 fn on_enemy_damage(event: &EnemyDamageEvent) -> i32 {
@@ -82,111 +100,6 @@ fn on_player_damage(event: &PlayerDamageEvent) -> i32 {
         return event.damage;
     }
     plugin.config.load().scale_player_damage(event.damage)
-}
-
-fn on_pre_update(scene: &mut Scene) -> OnUpdateResult {
-    process_score_fight(scene);
-    OnUpdateResult::Normal
-}
-
-fn suppress_pad_button(update: &mut Update, button: GamePadButton, flag: &AtomicBool) {
-    if !flag.load(Ordering::Acquire) {
-        return;
-    }
-    let keep = !button;
-    let mut any_held = false;
-    for i in 0..4 {
-        if let Some(device) = update.pad_device_mut(i) {
-            if device.held.contains(button) {
-                any_held = true;
-            }
-            device.pressed &= keep;
-            device.released &= keep;
-            device.repeat &= keep;
-        }
-    }
-    if !any_held {
-        flag.store(false, Ordering::Release);
-    }
-}
-
-fn consume_pad_button_press(update: &mut Update, button: GamePadButton, flag: &AtomicBool) -> bool {
-    if flag.load(Ordering::Acquire) {
-        return false;
-    }
-    let mut pressed = false;
-    for i in 0..4 {
-        if let Some(device) = update.pad_device_mut(i)
-            && device.pressed.contains(button)
-        {
-            pressed = true;
-        }
-    }
-    if pressed {
-        let keep = !button;
-        for i in 0..4 {
-            if let Some(device) = update.pad_device_mut(i) {
-                device.pressed &= keep;
-                device.released &= keep;
-                device.repeat &= keep;
-            }
-        }
-        flag.store(true, Ordering::Release);
-    }
-    pressed
-}
-
-fn on_input(update: &mut Update) {
-    let plugin = get_plugin_state();
-    suppress_pad_button(update, GamePadButton::PAD_START, &plugin.suppress_pad_start);
-    suppress_pad_button(update, GamePadButton::PAD_BACK, &plugin.suppress_pad_back);
-    if plugin.suppress_key_escape.load(Ordering::Acquire) {
-        let kb = update.keyboard_device_mut();
-        let held = kb.is_held(KeyCode::KEY_ESCAPE);
-        kb.pressed.remove(KeyCode::KEY_ESCAPE);
-        kb.released.remove(KeyCode::KEY_ESCAPE);
-        kb.repeat.remove(KeyCode::KEY_ESCAPE);
-        if !held {
-            plugin.suppress_key_escape.store(false, Ordering::Release);
-        }
-    }
-
-    let state = plugin.state.load();
-    let wants_prompt_input = state.in_arena && (!state.started || state.game_over);
-    if !wants_prompt_input {
-        return;
-    }
-
-    let enter_pressed = update.keyboard_device().was_pressed(KeyCode::KEY_ENTER);
-    let pad_start = consume_pad_button_press(
-        update,
-        GamePadButton::PAD_START,
-        &plugin.suppress_pad_start,
-    );
-    if pad_start || enter_pressed {
-        plugin.start_requested.store(true, Ordering::Release);
-        return;
-    }
-
-    let pad_back = consume_pad_button_press(
-        update,
-        GamePadButton::PAD_BACK,
-        &plugin.suppress_pad_back,
-    );
-    let mut esc_pressed = false;
-    if !plugin.suppress_key_escape.load(Ordering::Acquire) {
-        let kb = update.keyboard_device_mut();
-        if kb.was_pressed(KeyCode::KEY_ESCAPE) {
-            esc_pressed = true;
-            kb.pressed.remove(KeyCode::KEY_ESCAPE);
-            kb.released.remove(KeyCode::KEY_ESCAPE);
-            kb.repeat.remove(KeyCode::KEY_ESCAPE);
-            plugin.suppress_key_escape.store(true, Ordering::Release);
-        }
-    }
-    if pad_back || esc_pressed {
-        plugin.exit_requested.store(true, Ordering::Release);
-    }
 }
 
 fn on_save_write(slot: i32) {

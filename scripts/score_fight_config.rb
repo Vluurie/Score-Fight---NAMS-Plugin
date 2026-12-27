@@ -2,7 +2,7 @@
 # Edit and save this file to hot-reload settings without recompiling.
 # You can also override it from a script placed in nams/scripts/*.rb.
 
-if defined?(ScoreFight)
+begin
   ScoreFight.reset_config
 
   # Combat and round settings (active only inside pe10 / score_fight)
@@ -33,13 +33,18 @@ if defined?(ScoreFight)
   #   - add_enemy_at(wave, obj_id, x, y, z, set_type)
   #       Spawns 1 enemy at the exact (x, y, z) coordinates you pass.
   #
-  # Common enemy IDs:
-  #   em0000 = Small Stubby       em0010 = Medium Biped
-  #   em0020 = Small Flyer        em0040 = Medium Quadruped
-  #   em0060 = Multi-Leg Medium   em0110 = Goliath Biped
+  # Common enemy IDs (from EmList.bxm):
+  #   em0000 = Small Stubby            em0010 = Medium Biped
+  #   em0020 = Multi-leg Medium Model  em0030 = Small Flyer
+  #   em0040 = Goliath Biped           em0050 = Small Biped
+  #   em0060 = Medium Quadruped        em0080 = Reverse-jointed Goliath
+  #   em0110 = Goliath Tank            em0120 = Goliath Flyer
+  #   em2001 = Small Sphere
   #
   # ScoreFight.clear_waves
   # ScoreFight.add_enemy(1, "em0000", 4)                      # wave 1: 4 Stubbies on auto ring
-  # ScoreFight.add_enemy_variant(1, "em0010", 2, 1)           # wave 1: 2 Bipeds (variant 1) on same ring
-  # ScoreFight.add_enemy_at(2, "em0040", -648.0, 0.5, 445.0, 0) # wave 2: 1 Quadruped in front of player
+  # ScoreFight.add_enemy_variant(1, "em0010", 2, 1)           # wave 1: 2 Medium Bipeds (variant 1) on same ring
+  # ScoreFight.add_enemy_at(2, "em0040", -648.0, 0.5, 445.0, 0) # wave 2: 1 Goliath Biped in front of player
+rescue NameError => e
+  Nams.log("score_fight_config: #{e}")
 end

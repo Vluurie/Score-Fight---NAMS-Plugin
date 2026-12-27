@@ -42,6 +42,7 @@ ScoreFight.add_enemy_at(2, "em0040", -648.0, 0.5, 445.0, 0)
 ```
 
 Custom wave behavior:
+
 - Waves run in ascending order (`1`, `2`, ...) and loop back to the first wave after the last wave is cleared. Each next wave spawns as soon as every enemy in the current wave is defeated, and enemy assets preload automatically before spawning.
 - `add_enemy` and `add_enemy_variant` place enemies in an even ring around the Factory arena center `(-648.0, 0.5, 451.0)` (radius `10` for 1 to 3 enemies, `14` for 4 to 8, `17` for 9+), clamped to `x = -668..-628` and `z = 433..469`. The player spawns at `(-648.3, 0.0, 464.05)` facing `-Z`.
 - `add_enemy_at` spawns 1 enemy at the exact `(x, y, z)` coordinates passed. All spawned enemies face the player.
@@ -74,7 +75,7 @@ Copy `mod.toml`, `entities/`, `scripts/`, `ui/`, `data/`, and the compiled `targ
 - `entities/char_name_scorefightnpc.toml`: Localized display name for the Arena Coordinator NPC.
 - `entities/quest_score_fight__arena.toml`: Repeatable quest definition (`p100,p200,p300`) with `[run.2]` for active combat state.
 - `entities/hap_groups.toml`: `[[hap_group]]` rule disabling `r120` story enemies (`0x7f9cecfa`) during `pe10 / score_fight`.
-- `data/phe/pe10.dat`: Standalone custom phase archive containing `pe10_sub.bxm` and `pe10_hap.pak` (arena groups, `SeamlessMapStopArea`, and 18 looping enemy waves).
+- `data/phe/pe10.dat`: Phase archive containing `pe10_sub.bxm`, `pe10_hap.pak` (arena groups, `SeamlessMapStopArea`, 18 looping waves, and `vm_anchor`), and `pe10_29fe8332_scp.bin` (minimal script keeping the mruby VM active inside `pe10 / score_fight`).
 - `data/quest/score_fight__arena.dat`: Standalone quest archive containing `score_fight__arena_hap.pak` (NPC layout, phase jump, script action) and compiled NPC script `score_fight__arena_5c0f0001_scp.bin`.
 - `src/lib.rs`: `plugin_config!` entry point, damage scaling callbacks, save callbacks, and `Start`/`Enter` + `Back`/`Esc` input handling.
 - `src/config.rs`: `ScoreFightConfig` state, damage/HP/level scaling helpers, and `ScoreFight.*` Ruby module registration.

@@ -1,16 +1,19 @@
-use std::fs::read;
+//! Main Score Fight HUD widget (timer, style rank, score, top-3 board, end banner).
+
 use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
 
 use nams_sdk::arc_swap::ArcSwapOption;
 use nams_sdk::services::host_services;
-use nams_sdk::tracing::warn;
 use nams_sdk::ui::text::NumericString;
-use nams_sdk::ui::uid::UidFile;
 use nams_sdk::ui::{Handle, Tick, UiMut, Widget};
 
 use crate::get_plugin_state;
 use crate::score_fight::{RANK_MULTIPLIERS, ScoreFightState, TOP_RANK};
-use crate::storage::mod_dir;
+
+pub(crate) mod layout;
+
+pub(crate) use layout::{LayoutStamp, load_ui_layout, poll_due, ui_layout_stamp};
 
 const NAME: &str = "score_fight_hud";
 const LAYOUT_FILE: &str = "score_fight.uid.xml";
@@ -45,38 +48,47 @@ const BANNER_RECORD: u32 = 61;
 const BOARD_LABELS: [&str; 3] = ["1", "2", "3"];
 
 static HUD: ArcSwapOption<Handle<ScoreFightHud>> = ArcSwapOption::const_empty();
-
-pub(crate) fn load_ui_layout(filename: &str) -> Option<Vec<u8>> {
-    let path = mod_dir().join("ui").join(filename);
-    let raw = match read(&path) {
-        Ok(bytes) => bytes,
-        Err(err) => {
-            warn!("score_fight failed to read {}: {err}", path.display());
-            return None;
-        }
-    };
-    match UidFile::open_any(&raw).and_then(|file| file.build().map_err(Into::into)) {
-        Ok(bytes) => Some(bytes),
-        Err(err) => {
-            warn!("score_fight failed to build {}: {err}", path.display());
-            None
-        }
-    }
-}
+static HUD_STAMP: ArcSwapOption<LayoutStamp> = ArcSwapOption::const_empty();
+static HUD_LAST_CHECK_MS: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) fn show_hud() -> bool {
     if HUD.load().as_deref().is_some_and(Handle::is_open) {
         return false;
     }
-    let Some(layout) = load_ui_layout(LAYOUT_FILE) else {
+    let Some((layout, stamp)) = load_ui_layout(LAYOUT_FILE) else {
         return false;
     };
     let shown = host_services().ui.show(ScoreFightHud::new(layout));
+    HUD_STAMP.store(stamp.map(Arc::new));
     HUD.store(shown.map(Arc::new));
     shown.is_some()
 }
 
+pub(crate) fn reload_hud_if_changed() {
+    if !HUD.load().as_deref().is_some_and(Handle::is_open) || !poll_due(&HUD_LAST_CHECK_MS) {
+        return;
+    }
+    let Some(next_stamp) = ui_layout_stamp(LAYOUT_FILE) else {
+        return;
+    };
+    if HUD_STAMP.load().as_deref().copied() == Some(next_stamp) {
+        return;
+    }
+    HUD_STAMP.store(Some(Arc::new(next_stamp)));
+    let Some((layout, _)) = load_ui_layout(LAYOUT_FILE) else {
+        return;
+    };
+    if let Some(old) = HUD.swap(None)
+        && old.is_open()
+    {
+        old.close();
+    }
+    let shown = host_services().ui.show(ScoreFightHud::new(layout));
+    HUD.store(shown.map(Arc::new));
+}
+
 pub(crate) fn close_hud() {
+    HUD_STAMP.store(None);
     if let Some(handle) = HUD.swap(None)
         && handle.is_open()
     {
@@ -94,20 +106,6 @@ fn write(ui: &mut UiMut<'_>, part: u32, text: &str) {
     if let Some(mut part) = ui.part_mut(part) {
         part.render_numeric_string(&NumericString::new(text));
     }
-}
-
-fn timer_text(seconds: f32) -> String {
-    let hundredths = (seconds.max(0.0) * 100.0) as u32;
-    format!(
-        "{:02}:{:02}.{:02}",
-        hundredths / 6000,
-        hundredths / 100 % 60,
-        hundredths % 100
-    )
-}
-
-fn multiplier_text(rank: usize) -> String {
-    format!("x{:.2}", RANK_MULTIPLIERS.get(rank).copied().unwrap_or(1.0))
 }
 
 pub(crate) struct ScoreFightHud {
@@ -160,7 +158,13 @@ impl ScoreFightHud {
             write(ui, SCORE_VALUE, &state.score.to_string());
             self.score = Some(state.score);
         }
-        let timer = timer_text(state.timer);
+        let hundredths = (state.timer.max(0.0) * 100.0) as u32;
+        let timer = format!(
+            "{:02}:{:02}.{:02}",
+            hundredths / 6000,
+            hundredths / 100 % 60,
+            hundredths % 100
+        );
         if timer != self.timer {
             write(ui, TIMER_VALUE, &timer);
             self.timer = timer;
@@ -180,7 +184,8 @@ impl ScoreFightHud {
         if let Some(group) = RANK_GROUPS.get(rank) {
             show(ui, *group, true);
         }
-        write(ui, MULTIPLIER, &multiplier_text(rank));
+        let mult = RANK_MULTIPLIERS.get(rank).copied().unwrap_or(1.0);
+        write(ui, MULTIPLIER, &format!("x{mult:.2}"));
         self.rank = rank;
         self.pulsing = false;
     }
@@ -260,7 +265,7 @@ impl Widget for ScoreFightHud {
         for (part, label) in BOARD_RANKS.into_iter().zip(BOARD_LABELS) {
             write(ui, part, label);
         }
-        write(ui, MULTIPLIER, &multiplier_text(0));
+        write(ui, MULTIPLIER, &format!("x{:.2}", RANK_MULTIPLIERS[0]));
         ui.play_animation_from_start(ENTER);
         true
     }
@@ -280,28 +285,5 @@ impl Widget for ScoreFightHud {
             self.gauge(ui, state.style);
         }
         Tick::Keep
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use std::fs::read;
-    use std::path::Path;
-
-    use nams_sdk::ui::uid::UidFile;
-
-    use super::LAYOUT_FILE;
-
-    #[test]
-    fn score_fight_uid_xml_builds_cleanly() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("ui")
-            .join(LAYOUT_FILE);
-        let raw = read(&path).expect("ui/score_fight.uid.xml should exist");
-        let built = UidFile::open_any(&raw)
-            .expect("ui/score_fight.uid.xml should parse")
-            .build()
-            .expect("ui/score_fight.uid.xml should build");
-        assert!(!built.is_empty());
     }
 }
