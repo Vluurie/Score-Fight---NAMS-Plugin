@@ -40,6 +40,8 @@ pub struct ScoreFightPlugin {
     pub(crate) preloaded_objects: ArcSwap<Vec<(eObj, i32)>>,
     /// Last Resistance Camp subphase visited before entering the arena, used on exit.
     pub(crate) return_phase: ArcSwapOption<Subphase>,
+    /// True while a start or restart prompt is visible and accepts prompt input.
+    pub(crate) prompt_active: AtomicBool,
     /// Set by input handling when `Start` or `Enter` is pressed on a prompt.
     pub(crate) start_requested: AtomicBool,
     /// Set by input handling when `Back` or `Esc` is pressed on a prompt.
@@ -139,6 +141,7 @@ fn on_save_loaded(slot: i32) {
 }
 
 fn on_shutdown() {
+    input::clear_prompt_input();
     config::unregister_ruby_api();
     release_preloaded_objects();
     clear_save_ban();

@@ -55,8 +55,27 @@ fn consume_pad_button_press(update: &mut Update, button: GamePadButton, flag: &A
     pressed
 }
 
+pub(crate) fn clear_prompt_input() {
+    let plugin = get_plugin_state();
+    plugin.prompt_active.store(false, Ordering::Release);
+    plugin.start_requested.store(false, Ordering::Release);
+    plugin.exit_requested.store(false, Ordering::Release);
+    plugin.suppress_pad_start.store(false, Ordering::Release);
+    plugin.suppress_pad_back.store(false, Ordering::Release);
+    plugin.suppress_key_escape.store(false, Ordering::Release);
+}
+
 pub(crate) fn on_input(update: &mut Update) {
     let plugin = get_plugin_state();
+    let state = plugin.state.load();
+    if !state.in_arena {
+        plugin.prompt_active.store(false, Ordering::Release);
+        plugin.suppress_pad_start.store(false, Ordering::Release);
+        plugin.suppress_pad_back.store(false, Ordering::Release);
+        plugin.suppress_key_escape.store(false, Ordering::Release);
+        return;
+    }
+
     suppress_pad_button(update, GamePadButton::PAD_START, &plugin.suppress_pad_start);
     suppress_pad_button(update, GamePadButton::PAD_BACK, &plugin.suppress_pad_back);
     if plugin.suppress_key_escape.load(Ordering::Acquire) {
@@ -70,9 +89,7 @@ pub(crate) fn on_input(update: &mut Update) {
         }
     }
 
-    let state = plugin.state.load();
-    let wants_prompt_input = state.in_arena && (!state.started || state.game_over);
-    if !wants_prompt_input {
+    if !plugin.prompt_active.load(Ordering::Acquire) {
         return;
     }
 

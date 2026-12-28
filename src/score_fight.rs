@@ -17,6 +17,7 @@ use nams_sdk::{game_globals, get_player, play_sound};
 use crate::config::ScoreFightConfig;
 use crate::get_plugin_state;
 use crate::hud::{reload_hud_if_changed, show_hud};
+use crate::input::clear_prompt_input;
 use crate::prompt_hud;
 use crate::storage::save_high_scores_async;
 
@@ -58,7 +59,9 @@ fn exit_arena(state: &mut ScoreFightState) {
         clear_scene_state(QUEST_RUN_STATE);
         set_scene_state(QUEST_REQ_STATE);
     }
+    clear_prompt_input();
     state.reset();
+    state.in_arena = false;
     let target = get_plugin_state()
         .return_phase
         .swap(None)
@@ -216,17 +219,10 @@ fn play_sounds(before: &ScoreFightState, after: &ScoreFightState) {
 
 fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFightState) -> bool {
     let plugin = get_plugin_state();
-    state.in_arena = in_phase;
-
-    if in_phase {
-        if show_hud() {
-            play_sound(SOUND_SHOW);
-        } else {
-            reload_hud_if_changed();
-        }
-    }
 
     if !in_phase {
+        state.in_arena = false;
+        clear_prompt_input();
         release_preloaded_objects();
         clear_trial_freeze();
         clear_save_ban();
@@ -234,8 +230,6 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
         state.music_stage = MusicStage::None;
         prompt_hud::hide();
         clear_active_quest_state();
-        plugin.start_requested.swap(false, Ordering::AcqRel);
-        plugin.exit_requested.swap(false, Ordering::AcqRel);
         if state.started || state.game_over || state.enter_delay > 0.0 || state.custom_waves_active
         {
             state.reset();
@@ -244,13 +238,13 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
     }
 
     if game_globals().SCENE_MANAGER.scene_state == MainSceneState::STATE_LOADINGSCREEN {
+        state.in_arena = false;
+        clear_prompt_input();
         release_preloaded_objects();
         clear_trial_freeze();
         clear_save_ban();
         prompt_hud::hide();
         clear_active_quest_state();
-        plugin.start_requested.swap(false, Ordering::AcqRel);
-        plugin.exit_requested.swap(false, Ordering::AcqRel);
         if state.started
             || state.game_over
             || state.enter_delay > 0.0
@@ -260,6 +254,13 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
             state.reset();
         }
         return false;
+    }
+
+    state.in_arena = true;
+    if show_hud() {
+        play_sound(SOUND_SHOW);
+    } else {
+        reload_hud_if_changed();
     }
 
     set_save_ban();
@@ -273,6 +274,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
             return false;
         }
         if plugin.start_requested.swap(false, Ordering::AcqRel) {
+            clear_prompt_input();
             release_preloaded_objects();
             clear_trial_freeze();
             prompt_hud::hide();
@@ -281,9 +283,12 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
                 pg: SCORE_FIGHT_PHASE_GROUP as u32,
                 name: SCORE_FIGHT_SUBPHASE.to_owned(),
             });
-        } else {
+        } else if !is_external_pause_active() {
             set_trial_freeze();
             prompt_hud::show_restart();
+            plugin.prompt_active.store(true, Ordering::Release);
+        } else {
+            plugin.prompt_active.store(false, Ordering::Release);
         }
         return false;
     }
@@ -299,6 +304,7 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
             return false;
         }
         if plugin.start_requested.swap(false, Ordering::AcqRel) {
+            plugin.prompt_active.store(false, Ordering::Release);
             clear_trial_freeze();
             prompt_hud::hide();
             state.round_duration = cfg.round_duration_secs;
@@ -327,11 +333,17 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
             if state.enter_delay >= ENTER_SETTLE_SECS && get_player().is_some() {
                 set_trial_freeze();
                 prompt_hud::show_start();
+                plugin.prompt_active.store(true, Ordering::Release);
+            } else {
+                plugin.prompt_active.store(false, Ordering::Release);
             }
+        } else {
+            plugin.prompt_active.store(false, Ordering::Release);
         }
         return false;
     }
 
+    plugin.prompt_active.store(false, Ordering::Release);
     clear_trial_freeze();
     plugin.start_requested.swap(false, Ordering::AcqRel);
     plugin.exit_requested.swap(false, Ordering::AcqRel);
@@ -351,6 +363,9 @@ fn run_score_fight_tick(scene: &Scene<'_>, in_phase: bool, state: &mut ScoreFigh
         set_trial_freeze();
         apply_music_stage(state, MusicStage::Ended);
         prompt_hud::show_restart();
+        plugin
+            .prompt_active
+            .store(!is_external_pause_active(), Ordering::Release);
     } else {
         let next_music = desired_combat_music_stage(
             state.music_stage,
